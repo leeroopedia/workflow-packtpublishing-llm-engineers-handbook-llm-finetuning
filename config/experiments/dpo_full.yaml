@@ -1,0 +1,60 @@
+# Full DPO training configuration
+# Run this AFTER completing SFT training.
+# Usage: python scripts/run_finetuning.py --config config/experiments/dpo_full.yaml
+
+finetuning_type: dpo
+
+model:
+  base_model: "mlabonne/TwinLlama-3.1-8B"  # SFT output model
+  max_seq_length: 2048
+  load_in_4bit: false
+  chat_template: "chatml"
+
+lora:
+  rank: 32
+  alpha: 32
+  dropout: 0.0
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - up_proj
+    - down_proj
+    - o_proj
+    - gate_proj
+
+training:
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-6
+  weight_decay: 0.01
+  lr_scheduler_type: "linear"
+  warmup_steps: 10
+  optim: "adamw_8bit"
+  logging_steps: 1
+  seed: 0
+
+dpo:
+  beta: 0.5
+  learning_rate: 2.0e-6
+  num_train_epochs: 1
+
+dataset:
+  huggingface_workspace: "mlabonne"
+  sft_dataset: "llmtwin"
+  sft_supplementary_dataset: "mlabonne/FineTome-Alpaca-100k"
+  sft_supplementary_samples: 10000
+  dpo_dataset: "llmtwin-dpo"
+  test_size: 0.05
+
+output:
+  dir: "./output_dpo"
+  push_to_hub: true
+  sft_repo_id: "TwinLlama-3.1-8B"
+  dpo_repo_id: "TwinLlama-3.1-8B-DPO"
+
+tracking:
+  report_to: "comet_ml"
+
+is_dummy: false

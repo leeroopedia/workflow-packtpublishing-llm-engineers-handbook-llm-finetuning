@@ -1,0 +1,67 @@
+# Default fine-tuning configuration
+# Override any value via CLI: python scripts/run_finetuning.py --config config/default.yaml
+
+finetuning_type: sft  # "sft" or "dpo"
+
+# Model
+model:
+  base_model: "meta-llama/Llama-3.1-8B"
+  max_seq_length: 2048
+  load_in_4bit: false
+  chat_template: "chatml"
+
+# LoRA
+lora:
+  rank: 32
+  alpha: 32
+  dropout: 0.0
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - up_proj
+    - down_proj
+    - o_proj
+    - gate_proj
+
+# Training
+training:
+  num_train_epochs: 3
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 3.0e-4
+  weight_decay: 0.01
+  lr_scheduler_type: "linear"
+  warmup_steps: 10
+  optim: "adamw_8bit"
+  logging_steps: 1
+  seed: 0
+
+# DPO-specific (only used when finetuning_type=dpo)
+dpo:
+  beta: 0.5
+  learning_rate: 2.0e-6
+  num_train_epochs: 1
+
+# Dataset
+dataset:
+  huggingface_workspace: "mlabonne"
+  sft_dataset: "llmtwin"
+  sft_supplementary_dataset: "mlabonne/FineTome-Alpaca-100k"
+  sft_supplementary_samples: 10000
+  dpo_dataset: "llmtwin-dpo"
+  test_size: 0.05
+
+# Output
+output:
+  dir: "./output"
+  push_to_hub: true
+  sft_repo_id: "TwinLlama-3.1-8B"
+  dpo_repo_id: "TwinLlama-3.1-8B-DPO"
+
+# Experiment tracking
+tracking:
+  report_to: "comet_ml"  # Set to "none" to disable
+
+# Dummy mode (for testing with small datasets)
+is_dummy: true
